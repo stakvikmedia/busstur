@@ -283,11 +283,14 @@ const back = cls => `<div class="c back ${cls}"></div>`;
 const nameOf = id => esc(find(S, id)?.name || 'Noen');
 
 function changed() {
-  if (S && wantName && !find(S, me) && !joinPending()) { disconnect(); notice = 'Du er ikke lenger med i spillet.'; return home(); }
+  if (S && find(S, me)) wasIn = true;
+  else if (S && wasIn) {                                           // fjernet av lederen
+    for (const d of ['#menu', '#drink']) if ($(d).open) $(d).close();
+    disconnect(); notice = 'Du er ikke lenger med i spillet.'; return home();
+  }
   draw(); showDrinks();
 }
 let wasIn = false;
-const joinPending = () => { if (find(S, me)) { wasIn = true; return false; } return !wasIn; };
 
 function showDrinks() {
   if (!S) return;
