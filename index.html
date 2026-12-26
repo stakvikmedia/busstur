@@ -367,7 +367,7 @@ function home() {
     <div><label for="nm">Navnet ditt</label><input id="nm" maxlength="12" autocomplete="nickname" value="${esc(store.get('name') || '')}"></div>
     <div><label for="cd">Romkode</label><input id="cd" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="5 bokstaver" value="${esc(c)}"></div>
     <div class="stack"><button class="go" data-do="join">Bli med</button><button data-do="create">Lag nytt rom</button></div>
-    <p class="dim">Fra 18 år. Vann og brus teller også som slurker, og det er alltid lov å stå over.</p>${maker()}</main>`;
+    ${maker()}</main>`;
 }
 function menu() {
   $('#menu').innerHTML = `<div class="stack"><h2>Slik spiller dere</h2><ol>
