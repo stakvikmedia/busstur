@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12323a">
+<title>Busstur</title>
+<meta name="author" content="Stakvik Media">
+<meta name="description" content="Bli med på busstur! Drikkeleken for 2 til 10, med hver sin mobil.">
+<meta property="og:title" content="Busstur">
+<meta property="og:description" content="Bli med på busstur! Drikkeleken for 2 til 10, med hver sin mobil.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#12323a;--road:#0b2228;--ink:#f6f1e4;--dim:#a9c0c2;--red:#d9252b;--deep:#a3161d;--lit:#ffd972;--glass:#1d4a55;--paper:#fffdf6;--line:#2b545d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Overpass,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;min-height:100%;margin:auto;display:flex;flex-direction:column;gap:14px;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+h1,h2,p{margin:0}h1{font-weight:900;font-size:46px;line-height:1.05}h2{font-weight:900;font-size:25px;line-height:1.15}
+.dim{color:var(--dim);font-size:15px}
+button,input{font:inherit;color:inherit}
+button{min-height:52px;border:0;border-radius:12px;padding:8px 16px;background:var(--glass);font-weight:700;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+.go{background:var(--lit);color:#2a1d00}.text{background:none;min-height:44px;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
+.r{background:#d9252b;color:#fff}.b{background:#0c1518;color:#fff}
+input{width:100%;height:54px;border:2px solid var(--line);border-radius:12px;background:var(--road);padding:0 14px;font-size:18px}
+label{display:block;font-weight:700;margin-bottom:6px}
+header{display:flex;align-items:center;justify-content:space-between}
+header b{font-weight:900;font-size:21px}header button{min-height:44px}
+#net{background:var(--lit);color:#2a1d00;border-radius:10px;padding:8px 12px;font-weight:700}
+.bus{position:relative;background:var(--red);border-radius:20px 26px 10px 10px;padding:12px 12px 26px;margin-bottom:20px}
+.bus::before{content:"";position:absolute;inset:auto 0 0;height:15px;background:var(--deep);border-radius:0 0 10px 10px}
+.bus i{position:absolute;bottom:-17px;width:38px;height:38px;border-radius:50%;border:9px solid #0a1316;background:#aebfc1}
+.bus i:first-of-type{left:13%}.bus i:last-of-type{right:13%}
+.deck{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.w{position:relative;min-height:56px;padding:6px 3px;border-radius:7px;background:var(--glass);color:var(--ink);text-align:center;font-size:14px;line-height:1.2;display:flex;flex-direction:column;justify-content:center}
+.w span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.w small{font-size:13px;font-weight:500}
+.w.empty{background:#6d1217}.w.on{background:var(--lit);color:#2a1d00}.w.off{opacity:.5}.w.me span{text-decoration:underline;text-underline-offset:3px}
+button.w{box-shadow:0 0 0 3px var(--paper)}
+main{flex:1;display:flex;flex-direction:column;gap:14px;justify-content:center;text-align:center}
+.cards{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.c{width:58px;height:82px;border:0;border-radius:8px;background:var(--paper);color:#14181a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:23px;line-height:1.1;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.c.red{color:#c8141b}.c.big{width:84px;height:116px;font-size:34px}.c.s{width:44px;height:60px;font-size:17px;border-radius:6px}
+.c.back{background:repeating-linear-gradient(45deg,var(--red) 0 6px,var(--deep) 6px 12px);border:4px solid var(--paper)}
+.pyr .c{width:34px;height:42px;font-size:15px;min-height:0;border-width:3px}.hand .c{width:42px;height:54px;font-size:17px;min-height:0}.hand .cards{gap:7px}
+.low .w{min-height:46px;padding:4px 3px}
+.c.bad{outline:4px solid var(--red);outline-offset:2px}.back.far{opacity:.45}.back.pickme{outline:3px solid var(--lit);outline-offset:1px}
+.ride .c{width:46px;height:54px;font-size:18px}
+footer{border-top:1px solid var(--line);padding-top:12px;text-align:center;font-size:14px;color:var(--dim)}footer b{color:var(--ink)}
+main>.stick{position:sticky;bottom:12px;box-shadow:0 0 0 12px var(--bg)}
+.c.hit{outline:4px solid var(--lit);outline-offset:2px}.c.none{background:none;border:2px dashed var(--line);box-shadow:none}
+.new{animation:f .35s ease-out}@keyframes f{from{transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.new{animation:none}}
+.pyr{display:grid;gap:6px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.acts button{min-height:64px;font-size:20px}.wide{grid-column:1/-1}
+.stack{display:grid;gap:10px}
+.code{font-weight:900;font-size:50px;line-height:1.1;letter-spacing:.1em;margin-right:-.1em}
+.qr{width:148px;margin:0 auto;background:#fff;border-radius:10px;padding:8px}.qr svg{display:block;width:100%;height:auto}
+.link{overflow-wrap:anywhere;user-select:all}
+.rows{display:grid;text-align:left}.rows div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+dialog{border:0;border-radius:18px;background:var(--road);color:var(--ink);width:min(440px,calc(100% - 32px));max-height:88%;overflow:auto;padding:22px}
+dialog::backdrop{background:rgba(4,16,20,.8)}
+#drink{background:var(--red);text-align:center}#drink strong{display:block;font-weight:900;font-size:120px;line-height:1.1}
+#drink .stack{gap:14px}ol{padding-left:22px;margin:0}li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="drink"></dialog>
+<dialog id="menu"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+// ---------- Spillmotor: ren logikk, ingen nettverk eller skjerm ----------
+const MAX = 10;
+const ROWS = [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11], [12, 13], [14]];   // pyramiden, nederste rad først
+const rowOf = i => ROWS.findIndex(r => r.includes(i));
+const rank = c => c % 13 + 2, suit = c => Math.floor(c / 13), isRed = c => suit(c) === 1 || suit(c) === 2;
+const SUITS = ['♠', '♥', '♦', '♣'], SUITN = ['spar', 'hjerter', 'ruter', 'kløver'];
+const label = c => ({11: 'Kn', 12: 'D', 13: 'K', 14: 'A'})[rank(c)] || String(rank(c));
+const worth = i => rowOf(i) + 1;                                   // 1 slurk nederst, 5 på toppen
+const isFace = c => rank(c) >= 11 && rank(c) <= 13;               // knekt, dame, konge
+const slurk = n => n + (n === 1 ? ' slurk' : ' slurker');
+function shuffled() {
+  const d = Array.from({length: 52}, (_, i) => i);
+  for (let i = 51; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+  return d;
+}
+const player = (id, name) => ({id, name, cards: [], drunk: 0, given: 0});
+const newRoom = (id, name) => ({seq: 1, by: id, n: 0, ev: 0, phase: 'lobby', players: [player(id, name)], events: []});
+const find = (s, id) => s.players.find(p => p.id === id);
+const canPlay = (s, p) => s.phase === 'pyr' && s.up > 0 && p.cards.some(c => rank(c) === rank(s.pyr[s.up - 1]));
+
+function drink(s, to, n, from) {
+  const p = find(s, to); if (!p) return;
+  p.drunk += n;
+  if (from && find(s, from)) find(s, from).given += n;
+  s.events.push({id: ++s.ev, to, n, from: from || ''});
+  s.events = s.events.slice(-100);
+}
+function validSplit(s, from, to, n) {
+  if (!to || typeof to !== 'object') return false;
+  const e = Object.entries(to);
+  return e.every(([id, k]) => id !== from && find(s, id) && Number.isInteger(k) && k > 0) && e.reduce((a, x) => a + x[1], 0) === n;
+}
+function startBus(s) {
+  const most = Math.max(...s.players.map(p => p.cards.length));
+  const tied = s.players.filter(p => p.cards.length === most);
+  const who = tied[Math.floor(Math.random() * tied.length)].id;
+  s.phase = 'bus'; s.last = null;
+  s.bus = {who, most, tied: tied.length, tries: 1, cards: shuffled().slice(0, 15), open: [], failed: false};
+}
+// Tar et trekk og endrer s. Returnerer false hvis trekket er ugyldig eller for gammelt.
+function apply(s, a, leader) {
+  const me = find(s, a.pid), lead = a.pid === leader;
+  if (a.t === 'join') {
+    const name = String(a.name || '').trim().slice(0, 12);
+    if (!name || typeof a.pid !== 'string' || a.pid.length > 40) return false;
+    if (me) { if (me.name === name) return false; me.name = name; return true; }
+    if (s.phase !== 'lobby' || s.players.length >= MAX) return false;
+    s.players.push(player(a.pid, name)); return true;
+  }
+  if (!me) return false;
+  if (a.t === 'remove') {
+    if (a.who !== a.pid && !lead) return false;
+    const i = s.players.findIndex(p => p.id === a.who); if (i < 0) return false;
+    s.players.splice(i, 1); s.n++;
+    if (s.phase !== 'lobby' && s.players.length < 2) { s.phase = 'end'; return true; }
+    if (s.phase === 'bus' && s.bus.who === a.who) startBus(s);
+    return true;
+  }
+  if (a.n !== s.n) return false;                                   // trekket gjaldt en eldre situasjon
+  if (a.t === 'start') {
+    if (!lead || s.phase !== 'lobby' || s.players.length < 2) return false;
+    const deck = shuffled(), from = Math.floor(Math.random() * s.players.length);
+    s.players.forEach(p => { p.cards = []; p.drunk = p.given = 0; });
+    Object.assign(s, {phase: 'pyr', pyr: deck.splice(0, 15), up: 0, last: null, bus: null, events: []});
+    deck.forEach((c, i) => s.players[(from + i) % s.players.length].cards.push(c));   // resten av bunken til spillerne
+    s.players.forEach(p => p.cards.sort((x, y) => rank(x) - rank(y)));
+  } else if (a.t === 'again') {
+    if (!lead || s.phase !== 'end') return false;
+    s.phase = 'lobby';
+  } else if (a.t === 'play') {
+    if (s.phase !== 'pyr' || !s.up) return false;
+    const i = me.cards.indexOf(a.c), v = worth(s.up - 1);
+    if (i < 0 || rank(a.c) !== rank(s.pyr[s.up - 1]) || !validSplit(s, me.id, a.to, v)) return false;
+    me.cards.splice(i, 1);
+    for (const [id, k] of Object.entries(a.to)) drink(s, id, k, me.id);
+    s.last = {name: me.name, c: a.c, n: v};
+    return true;                                                   // n står: flere kan legge på samme kort
+  } else if (a.t === 'flip') {
+    if (!lead || s.phase !== 'pyr') return false;
+    s.last = null;
+    if (s.up < 15) s.up++; else startBus(s);
+  } else if (a.t === 'turn') {                                     // busstur: snu ett valgfritt kort i raden
+    if (s.phase !== 'bus') return false;
+    const b = s.bus, row = b.open.length;
+    if (b.who !== me.id || b.failed || !ROWS[row].includes(a.i)) return false;
+    b.open.push(a.i);
+    if (isFace(b.cards[a.i])) { b.failed = true; drink(s, me.id, row + 1); }
+    else if (b.open.length === ROWS.length) s.phase = 'end';
+  } else if (a.t === 'retry') {
+    if (s.phase !== 'bus' || s.bus.who !== me.id || !s.bus.failed) return false;
+    Object.assign(s.bus, {cards: shuffled().slice(0, 15), open: [], failed: false}); s.bus.tries++;
+  } else if (a.t === 'quit') {
+    if (s.phase !== 'bus' || (s.bus.who !== me.id && !lead)) return false;
+    s.bus.quit = true; s.phase = 'end';
+  } else return false;
+  s.n++; return true;
+}
+
+// ---------- Nettverk: første tilkoblede spiller er leder og fører spillet ----------
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const KEEP = {messageExpiryInterval: 43200};                       // rommet glemmes etter 12 timer
+const slot = new URLSearchParams(location.search).get('p') || '';   // ?p=2 gir en ekstra spiller på samme enhet
+const store = {
+  get(k) { try { return localStorage.getItem('busstur.' + k + slot); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('busstur.' + k + slot, v); } catch {} }
+};
+const rid = n => Array.from({length: n}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join('');
+const me = store.get('id') || rid(14); store.set('id', me);
+let S = null, code = '', links = [], ready = false, wantName = '', joinTimer = 0, notice = '', busy = 0, handled = new Set();
+const topic = t => 'busstur-no-v2/' + code + '/' + t;
+const online = id => id === me || (links.some(l => l.synced) ? links.filter(l => l.synced) : links).some(l => l.on[id]);
+const leader = () => (S?.players.find(p => online(p.id)) || {}).id;
+const isLead = () => ready && !!S && leader() === me;
+const linked = () => links.some(l => l.c.connected);
+
+function send(t, body, retain) {
+  const m = typeof body === 'string' ? body : JSON.stringify(body);
+  for (const l of links) if (l.c.connected) l.c.publish(topic(t), m, {retain: !!retain, qos: 1, properties: retain ? KEEP : {}}, () => {});
+}
+const share = () => send('state', S, true);
+function looksOk(s) {
+  return s && Number.isInteger(s.seq) && Array.isArray(s.players) && s.players.length <= MAX && Array.isArray(s.events) &&
+    ['lobby', 'pyr', 'bus', 'end'].includes(s.phase) && s.players.every(p => typeof p.id === 'string' && typeof p.name === 'string' && Array.isArray(p.cards));
+}
+function commit(a) {
+  const next = structuredClone(S);
+  if (!apply(next, a, leader())) return;
+  next.seq++; next.by = me; S = next; share(); changed();
+}
+function act(a) {
+  if (Date.now() < busy) return;
+  a = {...a, pid: me, n: S.n, id: rid(10)};
+  if (isLead()) return commit(a);
+  busy = Date.now() + 2500; send('act', a); draw();
+  setTimeout(() => { if (busy && Date.now() >= busy) { busy = 0; draw(); } }, 2600);
+}
+function receive(l, t, raw) {
+  const kind = t.split('/')[2];
+  if (kind === 'on') {
+    const id = t.split('/')[3];
+    if (id === me) { if (raw !== '1') l.c.publish(topic('on/' + me), '1', {retain: true, qos: 1, properties: KEEP}); return; }
+    l.on[id] = raw === '1'; if (S) draw(); return;
+  }
+  let d; try { d = JSON.parse(raw); } catch { return; }
+  if (kind === 'state' && looksOk(d)) {
+    if (!S || d.seq > S.seq || (d.seq === S.seq && d.by < S.by)) { S = d; busy = 0; changed(); }
+  } else if (kind === 'act' && d && isLead() && !handled.has(d.id)) { handled.add(d.id); commit(d); }
+}
+function open(l) {
+  const old = l.c, c = mqtt.connect(l.url, {protocolVersion: 5, clientId: 'busstur' + rid(14), clean: true, keepalive: 10, reconnectPeriod: 0, connectTimeout: 8000,
+    will: {topic: topic('on/' + me), payload: '0', retain: true, qos: 1, properties: KEEP}});
+  l.c = c; l.at = Date.now(); l.down = l.synced = false;
+  if (old) old.end(true);
+  const live = () => l.c === c && links.includes(l);
+  c.on('connect', () => {
+    if (!live()) return;
+    c.subscribe([topic('state'), topic('act'), topic('on/+')], {qos: 1}, err => {
+      // Vent på lagret tilstand og oversikt over hvem som er på, før vi eventuelt overtar som leder
+      if (err) return c.end(true);
+      setTimeout(() => { if (!live() || !c.connected) return; l.synced = ready = true; if (isLead()) share(); if (S) changed(); }, 1500);
+    });
+    c.publish(topic('on/' + me), '1', {retain: true, qos: 1, properties: KEEP}, () => {});
+  });
+  c.on('close', () => { if (!live()) return; l.down = true; l.synced = false; ready = links.some(x => x.synced); if (S) draw(); });
+  c.on('error', () => {});
+  c.on('message', (t, m) => { if (live()) receive(l, t, m.toString()); });
+}
+function connect(room) {
+  code = room; store.set('room', room);
+  links = BROKERS.map(url => ({url, on: {}}));
+  links.forEach(open);
+}
+// Vakt: en forbindelse som er nede eller henger, bygges opp på nytt
+setInterval(() => { for (const l of links) if (!l.c.connected && Date.now() - l.at > (l.down ? 2000 : 9000)) open(l);   }, 1000);
+setInterval(() => { for (const l of links) if (l.c.connected) l.c.publish(topic('on/' + me), '1', {retain: true, qos: 1, properties: KEEP}, () => {}); }, 8000);
+function disconnect() {
+  const old = links;
+  for (const l of old) { if (l.c.connected) l.c.publish(topic('on/' + me), '0', {retain: true, qos: 1, properties: KEEP}); l.c.end(); }
+  links = []; ready = false; S = null; code = ''; wantName = ''; clearInterval(joinTimer); store.set('room', '');
+}
+function enter(room, name, create) {
+  if (typeof mqtt === 'undefined') { notice = 'Fikk ikke lastet spillet. Sjekk nettet og last siden på nytt.'; return home(); }
+  wantName = name; store.set('name', name); notice = ''; seen = 0;
+  if (create) S = newRoom(me, name);
+  connect(room); draw();
+  let tries = 0;
+  joinTimer = setInterval(() => {
+    if (S && find(S, me) && linked()) return clearInterval(joinTimer);
+    const full = S && !create && !find(S, me) && (S.phase !== 'lobby' ? 'Spillet er allerede i gang. Bli med når neste runde starter.' : S.players.length >= MAX ? 'Bussen er full. Det er plass til 10.' : '');
+    if (full || ++tries > 12) {
+      const msg = full || (linked() ? 'Fant ikke rommet ' + room + '. Sjekk koden.' : 'Får ikke kontakt. Sjekk nettet og prøv igjen.');
+      disconnect(); notice = msg; return home();
+    }
+    if (S && ready) send('act', {t: 'join', pid: me, name, id: rid(10)});
+  }, 1000);
+}
+
+// ---------- Skjerm ----------
+const $ = q => document.querySelector(q), app = $('#app');
+const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const ORGNR = '';                                                  // ni siffer, vises når det er fylt ut
+const maker = () => `<footer>Laget av <b>Stakvik Media</b>${ORGNR ? `<br>Org.nr. ${ORGNR.replace(/(\d{3})(?=\d)/g, '$1 ')}` : ''}<br>© 2026 Stakvik Media</footer>`;
+let gaveAt = 0, seen = 0, drawnCard = '';
+const card = (c, cls = '', attr = '') => {
+  c = Number(c) | 0;
+  return `<${attr ? 'button' : 'div'} class="c ${isRed(c) ? 'red' : ''} ${cls}" ${attr} aria-label="${SUITN[suit(c)]} ${label(c)}"><span>${label(c)}</span><span>${SUITS[suit(c)]}</span></${attr ? 'button' : 'div'}>`;
+};
+const back = cls => `<div class="c back ${cls}"></div>`;
+const nameOf = id => esc(find(S, id)?.name || 'Noen');
+
+function changed() {
+  if (S && wantName && !find(S, me) && !joinPending()) { disconnect(); notice = 'Du er ikke lenger med i spillet.'; return home(); }
+  draw(); showDrinks();
+}
+let wasIn = false;
+const joinPending = () => { if (find(S, me)) { wasIn = true; return false; } return !wasIn; };
+
+function showDrinks() {
+  if (!S) return;
+  const mine = S.events.filter(e => e.to === me && e.id > seen);
+  if (S.phase === 'lobby' || !mine.length || !find(S, me)) return;
+  const n = mine.reduce((a, e) => a + (Number(e.n) || 0), 0), from = [...new Set(mine.map(e => e.from).filter(Boolean))];
+  const d = $('#drink'); d.dataset.last = Math.max(...mine.map(e => e.id));
+  d.innerHTML = `<div class="stack"><h2>Drikk</h2><strong>${n}</strong><h2>${n === 1 ? 'slurk' : 'slurker'}</h2>${from.length ? `<p>Fra ${from.map(nameOf).join(' og ')}</p>` : '<p>Bildekort! Tilbake til start.</p>'}<button class="go" data-do="drunk">Skål</button></div>`;
+  if (!d.open) { d.showModal(); navigator.vibrate?.(200); }
+}
+function bus() {
+  const giving = hits(find(S, me)).length > 0 && !busy, on = S.phase === 'bus' ? S.bus.who : '';
+  return `<div class="bus ${S.phase === 'lobby' ? '' : 'low'}"><div class="deck">${Array.from({length: S.phase !== 'lobby' && S.players.length <= 5 ? 5 : MAX}, (_, i) => {
+    const p = S.players[i]; if (!p) return '<div class="w empty"></div>';
+    const off = !online(p.id), can = S.phase === 'pyr' && canPlay(S, p);
+    const sub = off ? 'borte' : S.phase === 'lobby' ? (p.id === leader() ? 'leder' : 'klar') : S.phase === 'pyr' ? p.cards.length + ' kort' : slurk(Number(p.drunk) || 0).replace('slurker', 'sl.').replace('slurk', 'sl.');
+    const cls = `w ${p.id === on || can || (S.phase === 'lobby' && !off) ? 'on' : ''} ${off ? 'off' : ''} ${p.id === me ? 'me' : ''}`;
+    const body = `<span>${esc(p.name)}</span><small>${sub}</small>`;
+    return giving && p.id !== me ? `<button class="${cls}" data-do="to" data-v="${esc(p.id)}" aria-label="Gi ${slurk(worth(S.up - 1))} til ${esc(p.name)}">${body}</button>` : `<div class="${cls}">${body}</div>`;
+  }).join('')}</div><i></i><i></i></div>`;
+}
+const btn = (d, v, txt, cls = '') => `<button class="${cls}" data-do="${d}" data-v="${v}" ${busy ? 'disabled' : ''}>${txt}</button>`;
+const hits = p => S.phase === 'pyr' && S.up > 0 ? p.cards.filter(c => rank(c) === rank(S.pyr[S.up - 1])) : [];
+const hand = p => { const h = hits(p); return `<div class="stack hand"><p class="dim">Kortene dine (${p.cards.length})</p><div class="cards">${
+  h.map(c => card(c, 'hit')).join('') + p.cards.filter(c => !h.includes(c)).map(c => card(c)).join('') || '<p class="dim">Tom hånd!</p>'}</div></div>`; };
+const VIEW = {
+  lobby() {
+    const url = location.href.split(/[?#]/)[0] + '#' + code; let qr = '';
+    try { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = `<div class="qr">${q.createSvgTag({cellSize: 4, margin: 0, scalable: true})}</div>`; } catch {}
+    const n = S.players.length;
+    return `<div><p class="dim">Romkode</p><p class="code">${esc(code)}</p></div>${qr}<p class="dim link">${esc(url)}</p>
+      <div class="stack">${btn('share', '', 'Del lenken')}${isLead() ? `<button class="go" data-do="start" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'Venter på flere' : `Kjør med ${n} spillere`}</button>` : `<p>${nameOf(leader())} starter når alle er på.</p>`}</div>`;
+  },
+  pyr() {
+    const my = find(S, me), v = S.up ? worth(S.up - 1) : 0, l = S.last, n = hits(my).length;
+    const wait = S.players.filter(p => canPlay(S, p) && online(p.id));
+    return `<div class="pyr">${[...ROWS].reverse().map(r => `<div class="cards">${r.map(i => i < S.up ? card(S.pyr[i], i === S.up - 1 ? 'hit ' + fresh('p' + i) : '') : back('')).join('')}</div>`).join('')}</div>
+      <h2>${!S.up ? 'Klar til å snu første kort' : n ? `Trykk på et navn: ${slurk(v)}` : 'Kortet er verdt ' + slurk(v)}</h2>
+      <p class="dim">${n > 1 ? `Du har ${n} like kort, ett trykk per kort.` : ''}${n ? '' : l ? `${esc(l.name)} la på ${label(l.c)} og delte ut ${slurk(Number(l.n))}. ` : ''}${n ? '' : wait.length ? 'Kan legge på: ' + wait.map(p => esc(p.name)).join(', ') : S.up ? 'Ingen flere kan legge på.' : 'Har du samme tall eller bilde, legger du på og deler ut slurker.'}</p>
+      ${hand(my)}
+      ${isLead() ? btn('flip', '', S.up === 15 ? (wait.length ? 'Gå videre likevel' : 'Hvem må på busstur?') : S.up && wait.length ? 'Snu neste likevel' : S.up ? 'Snu neste kort' : 'Snu første kort', 'stick ' + (S.up && wait.length ? '' : 'go')) : `<p class="dim">${nameOf(leader())} snur kortene.</p>`}`;
+  },
+  bus() {
+    const b = S.bus, mine = b.who === me, w = nameOf(b.who), row = b.open.length, last = b.open[row - 1];
+    const cell = i => {
+      if (b.open.includes(i)) return card(b.cards[i], i === last ? (b.failed ? 'bad ' : 'hit ') + fresh('b' + b.tries + '-' + i) : '');
+      if (mine && !b.failed && ROWS[row]?.includes(i)) return `<button class="c back pickme" data-do="turn" data-v="${i}" aria-label="Snu kort ${ROWS[row].indexOf(i) + 1} av ${ROWS[row].length}" ${busy ? 'disabled' : ''}></button>`;
+      return back(!b.failed && ROWS[row]?.includes(i) ? '' : 'far');
+    };
+    return `<h2>${mine ? 'Du må på busstur' : w + ' er på busstur'}</h2>
+      <p class="dim">${b.failed ? `${label(b.cards[last])} er bildekort. ${mine ? 'Drikk' : w + ' drikker'} ${slurk(row)} og ${mine ? 'start' : 'starter'} på nytt.` : row === 0 && b.tries === 1 ? `${mine ? 'Du' : w} satt igjen med flest kort: ${Number(b.most)}.${b.tied > 1 ? ' Trukket ut blant ' + Number(b.tied) + ' med like mange.' : ''}` : `Forsøk ${Number(b.tries)}. Rad ${row + 1} av 5.`}</p>
+      <div class="pyr ride">${[...ROWS].reverse().map(r => `<div class="cards">${r.map(cell).join('')}</div>`).join('')}</div>
+      ${b.failed ? (mine ? btn('retry', '', 'Start på nytt', 'go') : '') : `<p>${mine ? 'Snu ett valgfritt kort i raden som lyser.' : w + ' velger kort.'} Unngå knekt, dame og konge.</p>`}
+      ${mine || isLead() ? '<button class="text" data-do="quit">Avslutt bussturen</button>' : ''}`;
+  },
+  end() {
+    const b = S.bus;
+    return `<h2>${b ? (b.quit ? `${nameOf(b.who)} hoppet av bussen` : `${nameOf(b.who)} kom til toppen på forsøk ${Number(b.tries)}`) : 'Turen er over'}</h2>
+      <div class="rows">${[...S.players].sort((a, b) => b.drunk - a.drunk).map(p => `<div><b>${esc(p.name)}</b><span>drakk ${Number(p.drunk)}</span><span class="dim">delte ut ${Number(p.given)}</span></div>`).join('')}</div>
+      ${isLead() ? btn('again', '', 'Ny tur', 'go') : `<p class="dim">${nameOf(leader())} kan starte en ny tur.</p>`}`;
+  }
+};
+function fresh(k) { if (drawnCard === k) return ''; drawnCard = k; return 'new'; }
+function draw() {
+  if (!code) return;
+  if (!S || !find(S, me)) { app.innerHTML = `<main><h2>Går om bord i ${esc(code)}</h2><p class="dim">Et øyeblikk.</p><button class="text" data-do="leave">Avbryt</button></main>`; return; }
+  const view = VIEW[S.phase]();                                    // først: kan åpne utdeling
+  app.innerHTML = `<header><b>Busstur ${esc(code)}</b><button data-do="menu">Meny</button></header>${linked() ? '' : '<div id="net" role="status">Kobler til på nytt</div>'}${bus()}<main>${view}</main>`;
+}
+function home() {
+  wasIn = false;
+  const c = location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
+  const seats = ['', '', '', '', '', '', '', '', '', ''].map((_, i) => `<div class="w ${[0, 2, 3, 6, 9].includes(i) ? 'on' : ''}"></div>`).join('');
+  app.innerHTML = `<main style="text-align:left"><div class="bus" aria-hidden="true"><div class="deck">${seats}</div><i></i><i></i></div>
+    <div><h1>Busstur</h1><p>Drikkeleken for 2 til 10, med hver sin mobil.</p></div>
+    ${notice ? `<div id="net" role="alert">${esc(notice)}</div>` : ''}
+    <div><label for="nm">Navnet ditt</label><input id="nm" maxlength="12" autocomplete="nickname" value="${esc(store.get('name') || '')}"></div>
+    <div><label for="cd">Romkode</label><input id="cd" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="5 bokstaver" value="${esc(c)}"></div>
+    <div class="stack"><button class="go" data-do="join">Bli med</button><button data-do="create">Lag nytt rom</button></div>
+    <p class="dim">Fra 18 år. Vann og brus teller også som slurker, og det er alltid lov å stå over.</p>${maker()}</main>`;
+}
+function menu() {
+  $('#menu').innerHTML = `<div class="stack"><h2>Slik spiller dere</h2><ol>
+    <li>15 kort legges i en pyramide: 5, 4, 3, 2 og 1 på toppen. Resten av bunken deles ut til spillerne.</li>
+    <li>Kortene snus ett og ett, nedenfra. Har du samme tall eller bilde, trykker du på navnet til den som skal drikke, så legges kortet på. 1 slurk på nederste rad, 5 på toppen.</li>
+    <li>Den som har flest kort på hånda til slutt, har tapt og må på busstur alene. Er flere like, trekkes det lodd.</li>
+    <li>På bussturen snur du ett valgfritt kort i hver rad, nedenfra. Får du knekt, dame eller konge, drikker du like mange slurker som raden du er på, og starter på nytt med nye kort. Du er ferdig når du når toppen. Ess er ikke bildekort.</li></ol>
+    ${isLead() && S.players.length > 1 ? `<div class="rows">${S.players.filter(p => p.id !== me).map(p => `<div><b>${esc(p.name)}</b><button data-do="kick" data-v="${esc(p.id)}">Fjern</button></div>`).join('')}</div>` : ''}
+    <button class="go" data-do="close">Tilbake til spillet</button><button class="text" data-do="leave">Forlat spillet</button>${maker()}</div>`;
+  $('#menu').showModal();
+}
+const DO = {
+  create() { go(rid(5), true); }, join() { go($('#cd').value.trim().toUpperCase(), false); },
+  start: () => act({t: 'start'}), again: () => act({t: 'again'}), flip: () => act({t: 'flip'}), retry: () => act({t: 'retry'}), turn: v => act({t: 'turn', i: Number(v)}), quit: () => act({t: 'quit'}),
+  to(v) {                                                          // ett trykk på et navn: legg på og del ut
+    const c = hits(find(S, me))[0], now = Date.now();
+    if (c === undefined || now - gaveAt < 600) return;             // hindrer dobbelttrykk
+    gaveAt = now; act({t: 'play', c, to: {[v]: worth(S.up - 1)}});
+  },
+  drunk() { seen = Number($('#drink').dataset.last); store.set('seen', code + ':' + seen); $('#drink').close(); showDrinks(); },
+  menu, close: () => $('#menu').close(),
+  kick(v) { $('#menu').close(); act({t: 'remove', who: v}); },
+  leave() {
+    $('#menu').close();
+    if (S && find(S, me)) { busy = 0; act({t: 'remove', who: me}); }
+    if (code) disconnect(); busy = 0; notice = ''; history.replaceState(null, '', location.pathname + location.search); home();
+  },
+  async share(_, el) {
+    const url = location.href.split(/[?#]/)[0] + '#' + code;
+    try { if (navigator.share) await navigator.share({title: 'Busstur', text: 'Bli med på busstur! Kode ' + code, url}); else { await navigator.clipboard.writeText(url); el.textContent = 'Lenken er kopiert'; } }
+    catch (e) { if (e.name !== 'AbortError') el.textContent = 'Kopier lenken over'; }
+  }
+};
+function go(room, create) {
+  const name = $('#nm').value.trim();
+  if (!name) { notice = 'Skriv navnet ditt først.'; home(); return $('#nm').focus(); }
+  if (!/^[A-Z]{5}$/.test(room)) { store.set('name', name); notice = 'Romkoden har 5 bokstaver.'; home(); return $('#cd').focus(); }
+  history.replaceState(null, '', '#' + room); enter(room, name, create); stayAwake();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) DO[b.dataset.do](b.dataset.v, b); });
+$('#drink').addEventListener('cancel', e => e.preventDefault());
+async function stayAwake() { try { await navigator.wakeLock?.request('screen'); } catch {} }
+let hidAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') { hidAt = Date.now(); return; }
+  if (!code) return;
+  stayAwake();
+  const slept = Date.now() - hidAt > 8000;                         // mobilen har trolig kuttet forbindelsen
+  for (const l of links) if (slept || (!l.c.connected && l.down)) open(l);
+  ready = links.some(l => l.synced);
+  if (S) draw();
+});
+// Tilbake i samme rom etter omlasting
+home();
+{
+  const r = store.get('room'), n = store.get('name'), h = location.hash.slice(1);
+  if (r && n && (!h || h === r)) { enter(r, n, false); const [c, k] = (store.get('seen') || '').split(':'); if (c === r) seen = Number(k) || 0; }
+}
+</script>
+</body>
+</html>
